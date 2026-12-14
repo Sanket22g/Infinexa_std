@@ -67,7 +67,9 @@ export const APPS_DATA = [
     category: 'Android App + Windows Desktop Companion',
     badge: 'Local-First AI OS',
     roleLine: 'Role: Solo Developer & Product Designer · Studio: INFINEXA Studio',
-    headline: 'RememberX — AI Second Brain & High-Speed Cross-Device Hub',
+    headline: 'RememberX — AI Second Brain & Cross-Device Hub',
+    shortSummary:
+      'Local-first Android knowledge OS in Kotlin & Jetpack Compose with on-device ML Kit OCR, Groq Whisper/LLM RAG over Room SQLite, and a custom 512 KB binary TCP Wi-Fi share engine to Windows.',
     summary:
       'Built a local-first Android knowledge assistant in Kotlin & Jetpack Compose that turns scattered links, voice memos, screenshots, job postings, and meeting invites into searchable, alarm-backed structured items using on-device ML Kit OCR, Groq LLMs/Whisper, and Room SQLite—paired with a custom raw-TCP Wi-Fi transfer engine (plus a Windows Python desktop app) for direct phone-to-PC file sharing.',
     overview:
@@ -121,7 +123,9 @@ export const APPS_DATA = [
     category: 'Real-Time AI News & Research Feed',
     badge: 'Play Store · Live Feed',
     roleLine: 'Role: Creator & AI Pipeline Architect · Studio: INFINEXA Studio',
-    headline: 'MyAiUpdate — Real-Time AI News, Research & Tool Briefings',
+    headline: 'MyAiUpdate — Real-Time AI News & Research Feed',
+    shortSummary:
+      'Daily 9:00 AM IST AI news feed on Play Store using autonomous agent crowdsourcing to synthesize model launches, research papers, and developer tools.',
     summary:
       'Your daily AI news feed delivering curated, synthesized reports on AI breakthroughs, research papers, model releases, and developer tools every morning at 9:00 AM IST—powered by autonomous AI agent crowdsourcing.',
     overview:
@@ -167,7 +171,9 @@ export const APPS_DATA = [
     category: 'Wearable Hardware + Edge ML & Sentence AI',
     badge: 'ESP32 · Hardware AI',
     roleLine: 'Role: Embedded Hardware & AI Engineer · Studio: INFINEXA Studio',
-    headline: 'SignVoice — Smart AI Hand Gloves with Multi-Language & Custom Word Training',
+    headline: 'SignVoice — Smart AI Hand Gloves & Multi-Language Translator',
+    shortSummary:
+      'Wearable ESP32 + Flex Sensor + MPU6050 smart gloves running an ML gesture model and AI sentence builder with multi-language voice output and custom-word training.',
     summary:
       'Wearable assistive smart gloves built with flex sensors, an MPU6050 6-axis IMU, and an ESP32 microcontroller. As the user performs hand actions, on-board sensors stream motion data to an ML model and AI sentence engine that forms natural multi-language sentences—plus lets users train custom words on their own gestures.',
     overview:
@@ -213,7 +219,9 @@ export const APPS_DATA = [
     category: 'Agentic AI Framework',
     badge: 'Open Source AI',
     roleLine: 'Role: Core Architect · Studio: INFINEXA Studio',
-    headline: 'InfinexaStudio — Autonomous Multi-Agent Python Framework',
+    headline: 'InfinexaStudio — Autonomous Multi-Agent Framework',
+    shortSummary:
+      'Lightweight Python framework for multi-agent workflows, native tool-use loops, and token-efficient decentralized orchestration.',
     summary:
       'A lightweight, professional Python framework for autonomous multi-agent workflows, native tool-use loops, and decentralized coordination. Built for developers seeking token-efficient agent orchestration.',
     overview:
@@ -250,7 +258,9 @@ export const APPS_DATA = [
     category: 'AI Platform',
     badge: 'Prompt Hub',
     roleLine: 'Role: Product Designer & Full-Stack Dev · Studio: INFINEXA Studio',
-    headline: 'YourPrompty — AI Prompt Sharing & Engineering Hub',
+    headline: 'YourPrompty — AI Prompt Engineering Hub',
+    shortSummary:
+      'Discover, test, and optimize LLM prompts with creators in one collaborative prompt-ops workspace.',
     summary:
       'An AI prompt-sharing and engineering hub. Discover, copy, and optimize prompts directly with your favorite LLM models. Collaborate with creators and streamline prompt workflows.',
     overview:
@@ -282,6 +292,8 @@ export const APPS_DATA = [
     badge: 'EdTech AI',
     roleLine: 'Role: Creator & Systems Architect · Studio: INFINEXA Studio',
     headline: 'MeritMap — Career & College Cutoff Predictor',
+    shortSummary:
+      'AI-driven admissions and college cutoff forecasting platform built for engineering and competitive exam students.',
     summary:
       'A powerful platform designed for engineering and competitive exam students. Enter scores and preferences to forecast college cutoffs and optimal educational pathways.',
     overview:

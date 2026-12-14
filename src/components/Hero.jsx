@@ -182,7 +182,7 @@ const Hero = ({ motionPaused, onFlyToApp, onNavigate }) => {
             <span>Infinexa Studio · AI &amp; Software Engineering</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl xl:text-[54px] font-extrabold text-[#1c1938] dark:text-white leading-[1.08] tracking-tight mb-5">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-extrabold text-[#1c1938] dark:text-white leading-[1.05] tracking-[-0.025em] mb-6">
             Empowering the{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1c1938] via-studioViolet to-primeCyan dark:from-white dark:via-primeCyan dark:to-studioViolet">
               Future with AI
@@ -192,18 +192,18 @@ const Hero = ({ motionPaused, onFlyToApp, onNavigate }) => {
           </h1>
 
           {/* Executive Company Statement */}
-          <div className="glass-card rounded-2xl p-4 sm:p-5 mb-6 max-w-xl">
-            <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
-              Infinexa Studio partners with founders, creators, and teams to engineer autonomous Agentic AI architectures, local-first Android &amp; Windows software, assistive ESP32 smart hardware, and high-craft web platforms.
+          <div className="glass-card rounded-2xl p-5 sm:p-6 mb-7 max-w-xl">
+            <p className="text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
+              We engineer autonomous Agentic AI, local-first mobile ecosystems, and smart ESP32 hardware built for real-world scale.
             </p>
           </div>
 
           {/* Primary Company CTAs */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
+          <div className="flex flex-wrap items-center gap-3.5 mb-7">
             <button
               type="button"
               onClick={() => onNavigate('contact')}
-              className="px-6 py-3.5 rounded-full bg-[#1c1938] hover:bg-[#2a2554] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#1c1938] text-xs font-extrabold tracking-widest uppercase shadow-[0_12px_25px_rgba(28,25,56,0.28)] transition-transform hover:scale-[1.02] cursor-pointer flex items-center gap-2"
+              className="px-7 py-4 rounded-full bg-[#1c1938] hover:bg-[#2a2554] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#1c1938] text-xs sm:text-sm font-extrabold tracking-widest uppercase shadow-[0_12px_25px_rgba(28,25,56,0.28)] transition-transform hover:scale-[1.02] cursor-pointer flex items-center gap-2"
             >
               <span>Start a Project</span>
               <IoArrowForward />
@@ -212,9 +212,9 @@ const Hero = ({ motionPaused, onFlyToApp, onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate('projects')}
-              className="px-6 py-3.5 rounded-full bg-white/80 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-white/85 dark:border-white/20 text-[#1c1938] dark:text-white text-xs font-bold tracking-wider uppercase shadow-sm transition-transform hover:scale-[1.02] cursor-pointer flex items-center gap-2"
+              className="px-7 py-4 rounded-full bg-white/85 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-white/85 dark:border-white/20 text-[#1c1938] dark:text-white text-xs sm:text-sm font-bold tracking-wider uppercase shadow-sm transition-transform hover:scale-[1.02] cursor-pointer flex items-center gap-2"
             >
-              <IoRocketOutline className="text-studioViolet dark:text-primeCyan text-sm" />
+              <IoRocketOutline className="text-studioViolet dark:text-primeCyan text-base" />
               <span>Explore Our Apps</span>
             </button>
 
@@ -222,7 +222,7 @@ const Hero = ({ motionPaused, onFlyToApp, onNavigate }) => {
               type="button"
               onClick={openReelModal}
               aria-label="Watch Brand Motion Reel"
-              className="w-11 h-11 rounded-full bg-white/80 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-white/85 dark:border-white/20 text-studioViolet dark:text-primeCyan flex items-center justify-center shadow-sm transition-transform hover:scale-105 cursor-pointer"
+              className="w-12 h-12 rounded-full bg-white/85 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-white/85 dark:border-white/20 text-studioViolet dark:text-primeCyan flex items-center justify-center shadow-sm transition-transform hover:scale-105 cursor-pointer"
               title="Watch Brand Motion Reel"
             >
               <IoPlay />
@@ -230,21 +230,21 @@ const Hero = ({ motionPaused, onFlyToApp, onNavigate }) => {
           </div>
 
           {/* Company Capability Trust Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full max-w-xl mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-xl mb-7">
             {[
-              { icon: IoLayersOutline, title: '6 Shipped Products', sub: 'Mobile, Desktop & Web' },
-              { icon: IoHardwareChipOutline, title: 'Edge & Hardware AI', sub: 'ESP32 · ML Kit · RAG' },
-              { icon: IoShieldCheckmarkOutline, title: 'End-to-End Studio', sub: 'Design to Production' },
+              { icon: IoLayersOutline, title: '6 Shipped Apps', sub: 'Android · PC · Web' },
+              { icon: IoHardwareChipOutline, title: 'Edge & RAG AI', sub: 'ESP32 · ML Kit' },
+              { icon: IoShieldCheckmarkOutline, title: 'Full-Cycle Studio', sub: 'Design to Launch' },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="glass-card rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
-                  <Icon className="text-lg text-studioViolet dark:text-primeCyan shrink-0" />
+                <div key={item.title} className="glass-card rounded-2xl px-4 py-3 flex items-center gap-3">
+                  <Icon className="text-xl text-studioViolet dark:text-primeCyan shrink-0" />
                   <div>
-                    <div className="text-xs font-extrabold text-[#1c1938] dark:text-white leading-tight">
+                    <div className="text-sm font-extrabold text-[#1c1938] dark:text-white leading-tight">
                       {item.title}
                     </div>
-                    <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {item.sub}
                     </div>
                   </div>

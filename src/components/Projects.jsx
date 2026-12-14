@@ -323,32 +323,32 @@ const Projects = ({
   return (
     <section
       id="projects"
-      className="px-5 sm:px-10 py-12 sm:py-16 border-t border-white/45 dark:border-white/10"
+      className="px-5 sm:px-10 py-16 sm:py-24 border-t border-white/45 dark:border-white/10"
     >
       {/* Header + Prev / Bypass Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.18em] uppercase text-studioViolet dark:text-primeCyan mb-2">
-            <IoRocketOutline className="text-sm" />
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold tracking-[0.18em] uppercase text-studioViolet dark:text-primeCyan mb-3">
+            <IoRocketOutline className="text-base" />
             <span>Interactive App Dock &amp; Showcase</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#1c1938] dark:text-white leading-tight">
+          <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-[#1c1938] dark:text-white leading-[1.08] tracking-[-0.02em]">
             Flagship{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1c1938] via-studioViolet to-primeCyan dark:from-white dark:via-primeCyan dark:to-studioViolet">
               Apps &amp; Hardware AI
             </span>
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 max-w-2xl">
-            Click any app logo below to fly straight to its showcase, or use <strong>Bypass →</strong> to glide cleanly to the next product.
+          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-3 max-w-2xl leading-relaxed">
+            Select an app logo to inspect its architecture, or click <strong>Bypass &amp; Fly Next →</strong>.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => switchApp(activeIndex - 1, -1)}
             disabled={filteredApps.length <= 1}
-            className="px-4 py-2 rounded-full glass-card text-xs font-bold text-[#1c1938] dark:text-white hover:scale-105 disabled:opacity-40 transition-transform cursor-pointer flex items-center gap-1.5"
+            className="px-5 py-2.5 rounded-full glass-card text-xs sm:text-sm font-bold text-[#1c1938] dark:text-white hover:scale-105 disabled:opacity-40 transition-transform cursor-pointer flex items-center gap-1.5"
           >
             <IoArrowBack />
             <span>Prev</span>
@@ -357,7 +357,7 @@ const Projects = ({
             type="button"
             onClick={() => switchApp(activeIndex + 1, 1)}
             disabled={filteredApps.length <= 1}
-            className="px-5 py-2 rounded-full bg-[#1c1938] dark:bg-white text-white dark:text-[#1c1938] text-xs font-extrabold uppercase tracking-wider shadow-lg hover:scale-105 disabled:opacity-40 transition-transform cursor-pointer flex items-center gap-1.5"
+            className="px-6 py-2.5 rounded-full bg-[#1c1938] dark:bg-white text-white dark:text-[#1c1938] text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-lg hover:scale-105 disabled:opacity-40 transition-transform cursor-pointer flex items-center gap-1.5"
           >
             <span>Bypass &amp; Fly Next</span>
             <IoArrowForward />
@@ -440,30 +440,30 @@ const Projects = ({
                 initial="enter"
                 animate="center"
                 exit="exit"
-                className="glass-card rounded-[28px] p-5 sm:p-7 shadow-[0_20px_50px_rgba(28,25,56,0.14)]"
+                className="glass-card rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_rgba(28,25,56,0.14)]"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-stretch">
                   {/* Left Showcase Media / Interactive Gloves */}
                   <div className="lg:col-span-6 flex flex-col justify-between gap-4">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <AppLogoAvatar app={activeApp} sizeClass="w-12 h-12 sm:w-14 sm:h-14" />
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <AppLogoAvatar app={activeApp} sizeClass="w-14 h-14" />
                         <div className="min-w-0">
-                          <span className="inline-block px-2.5 py-0.5 rounded-full bg-studioViolet/15 dark:bg-primeCyan/15 text-studioViolet dark:text-primeCyan text-[10px] font-extrabold uppercase tracking-wider">
+                          <span className="inline-block px-3 py-0.5 rounded-full bg-studioViolet/15 dark:bg-primeCyan/15 text-studioViolet dark:text-primeCyan text-[11px] font-extrabold uppercase tracking-wider">
                             {activeApp.badge}
                           </span>
-                          <h3 className="text-2xl font-extrabold text-[#1c1938] dark:text-white leading-tight truncate mt-0.5">
+                          <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1c1938] dark:text-white leading-tight truncate mt-0.5">
                             {activeApp.title}
                           </h3>
                         </div>
                       </div>
-                      <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 shrink-0">
+                      <span className="text-xs sm:text-sm font-mono font-bold text-slate-500 dark:text-slate-400 shrink-0">
                         {String(activeIndex + 1).padStart(2, '0')} /{' '}
                         {String(filteredApps.length).padStart(2, '0')}
                       </span>
                     </div>
 
-                    <div className="relative flex-1 min-h-[260px] sm:min-h-[320px] rounded-2xl overflow-hidden bg-slate-950 border border-white/40 dark:border-white/15 flex items-center justify-center">
+                    <div className="relative flex-1 min-h-[280px] sm:min-h-[340px] rounded-2xl overflow-hidden bg-slate-950 border border-white/40 dark:border-white/15 flex items-center justify-center">
                       {activeApp.interactiveGloves ? (
                         <SmartGlovesInteractiveStage />
                       ) : (
@@ -475,69 +475,64 @@ const Projects = ({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5">
-                      {activeApp.techStack.map((tech) => (
+                    <div className="flex flex-wrap gap-2">
+                      {activeApp.techStack.slice(0, 6).map((tech) => (
                         <span
                           key={tech}
-                          className="px-2.5 py-1 rounded-full bg-slate-100/90 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 text-[11px] font-semibold text-[#1c1938] dark:text-slate-200"
+                          className="px-3 py-1 rounded-full bg-slate-100/90 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 text-xs font-semibold text-[#1c1938] dark:text-slate-200"
                         >
                           {tech}
                         </span>
                       ))}
+                      {activeApp.techStack.length > 6 && (
+                        <span className="px-3 py-1 rounded-full bg-studioViolet/15 text-studioViolet dark:text-primeCyan text-xs font-bold">
+                          +{activeApp.techStack.length - 6} more
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  {/* Right Features & Engineering Write-Up */}
-                  <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+                  {/* Right Features & Concise Overview (Full Write-Up in Modal) */}
+                  <div className="lg:col-span-6 flex flex-col justify-between gap-5">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-studioViolet dark:text-primeCyan mb-1">
+                      <p className="text-xs font-bold uppercase tracking-wider text-studioViolet dark:text-primeCyan mb-1.5">
                         {activeApp.category}
                       </p>
-                      <h4 className="text-lg sm:text-xl font-extrabold text-[#1c1938] dark:text-white leading-snug mb-1.5">
+                      <h4 className="text-xl sm:text-2xl font-extrabold text-[#1c1938] dark:text-white leading-snug mb-2">
                         {activeApp.headline}
                       </h4>
-                      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-3">
-                        {activeApp.roleLine}
-                      </p>
-                      <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed mb-4">
-                        {activeApp.summary}
+                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed mb-5">
+                        {activeApp.shortSummary || activeApp.summary}
                       </p>
 
-                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#1c1938] dark:text-white flex items-center gap-1.5 mb-2.5">
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#1c1938] dark:text-white flex items-center gap-1.5 mb-3">
                         <IoSparkles className="text-studioViolet dark:text-primeCyan" />
-                        <span>Key Features &amp; Engineering Highlights</span>
+                        <span>Core Highlights</span>
                       </div>
 
                       <ul className="space-y-2.5">
-                        {activeApp.highlights.map((item, i) => (
+                        {activeApp.highlights.slice(0, 4).map((item, i) => (
                           <li
                             key={i}
-                            className="rounded-2xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 p-3"
+                            className="rounded-2xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 px-4 py-3 flex items-center gap-3"
                           >
-                            <div className="flex items-start gap-2">
-                              <IoCheckmarkCircle className="text-studioViolet dark:text-primeCyan text-base shrink-0 mt-0.5" />
-                              <div>
-                                <div className="text-xs font-extrabold text-[#1c1938] dark:text-white">
-                                  {item.title}
-                                </div>
-                                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">
-                                  {item.desc}
-                                </p>
-                              </div>
-                            </div>
+                            <IoCheckmarkCircle className="text-studioViolet dark:text-primeCyan text-lg shrink-0" />
+                            <span className="text-sm font-bold text-[#1c1938] dark:text-white">
+                              {item.title}
+                            </span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <div className="pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
                           onClick={() => openCaseStudy(activeApp)}
-                          className="px-5 py-2.5 rounded-full bg-[#1c1938] hover:bg-[#2a2554] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#1c1938] text-xs font-extrabold uppercase tracking-wider shadow-md transition-transform hover:scale-[1.03] cursor-pointer flex items-center gap-1.5"
+                          className="px-6 py-3 rounded-full bg-[#1c1938] hover:bg-[#2a2554] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#1c1938] text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition-transform hover:scale-[1.03] cursor-pointer flex items-center gap-2"
                         >
-                          <IoDocumentTextOutline className="text-sm" />
+                          <IoDocumentTextOutline className="text-base" />
                           <span>Full Write-Up</span>
                         </button>
 
@@ -546,7 +541,7 @@ const Projects = ({
                             href={activeApp.link}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-4 py-2.5 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-[#1c1938] dark:text-white text-xs font-bold uppercase tracking-wider hover:scale-[1.03] transition-transform flex items-center gap-1.5"
+                            className="px-5 py-3 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-[#1c1938] dark:text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:scale-[1.03] transition-transform flex items-center gap-1.5"
                           >
                             <span>GitHub</span>
                             <IoOpenOutline />
@@ -557,7 +552,7 @@ const Projects = ({
                       <button
                         type="button"
                         onClick={() => switchApp(activeIndex + 1, 1)}
-                        className="px-4 py-2.5 rounded-full bg-studioViolet/15 hover:bg-studioViolet/25 dark:bg-primeCyan/15 dark:hover:bg-primeCyan/25 text-studioViolet dark:text-primeCyan text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
+                        className="px-5 py-3 rounded-full bg-studioViolet/15 hover:bg-studioViolet/25 dark:bg-primeCyan/15 dark:hover:bg-primeCyan/25 text-studioViolet dark:text-primeCyan text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
                       >
                         <span>Bypass to Next</span>
                         <IoArrowForward />
@@ -594,18 +589,18 @@ const Projects = ({
                         {app.badge}
                       </span>
                     </div>
-                    <h3 className="text-lg font-extrabold text-[#1c1938] dark:text-white">
+                    <h3 className="text-xl font-extrabold text-[#1c1938] dark:text-white">
                       {app.title}
                     </h3>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                       {app.category}
                     </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3 mb-4">
-                      {app.overview}
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 mb-4">
+                      {app.shortSummary || app.overview}
                     </p>
                   </div>
 
-                  <div className="w-full pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs font-extrabold text-[#1c1938] dark:text-primeCyan">
+                  <div className="w-full pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#1c1938] dark:text-primeCyan">
                     <span>{isCurrent ? 'Viewing Now' : 'Fly to Explore'}</span>
                     <IoArrowForward />
                   </div>

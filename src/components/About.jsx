@@ -13,29 +13,29 @@ const CAPABILITY_PILLARS = [
   {
     icon: IoPhonePortraitOutline,
     tag: 'Mobile & Desktop',
-    title: 'Local-First Knowledge Systems',
-    detail: 'Kotlin, Jetpack Compose, Room SQLite RAG, ML Kit OCR & raw-TCP LAN sync (RememberX).',
+    title: 'Local-First Systems',
+    detail: 'Kotlin Compose, Room RAG & LAN PC sync.',
     gradient: 'from-indigo-500 to-cyan-500',
   },
   {
     icon: IoHardwareChipOutline,
-    tag: 'Embedded + Edge ML',
+    tag: 'Embedded ML',
     title: 'Wearable Sensor AI',
-    detail: 'ESP32, flex sensors, MPU6050 IMU & custom-trained multi-language sentence AI (SignVoice).',
+    detail: 'ESP32, flex sensors & multi-language AI.',
     gradient: 'from-fuchsia-500 to-violet-500',
   },
   {
     icon: IoGlobeOutline,
-    tag: 'Agentic Crowdsourcing',
-    title: 'Real-Time Intelligence Feeds',
-    detail: 'Autonomous news synthesis, research tracking & daily 9:00 AM IST briefings (MyAiUpdate).',
+    tag: 'Agent Feeds',
+    title: 'Real-Time Intelligence',
+    detail: 'Daily 9:00 AM IST synthesized AI briefings.',
     gradient: 'from-sky-500 to-emerald-500',
   },
   {
     icon: IoCodeSlashOutline,
-    tag: 'Frameworks & Web',
-    title: 'Multi-Agent & Creator Platforms',
-    detail: 'Python agent orchestration (InfinexaStudio), prompt ops (YourPrompty) & EdTech (MeritMap).',
+    tag: 'Web & AI Core',
+    title: 'Agentic & EdTech Apps',
+    detail: 'Python agents, prompt ops & cutoff prediction.',
     gradient: 'from-amber-500 to-rose-500',
   },
 ];
@@ -101,8 +101,8 @@ const About = ({ motionPaused }) => {
                         {pillar.tag}
                       </span>
                     </div>
-                    <h4 className="text-sm font-extrabold text-white mb-1">{pillar.title}</h4>
-                    <p className="text-xs text-slate-300 leading-relaxed">{pillar.detail}</p>
+                    <h4 className="text-base font-extrabold text-white mb-1">{pillar.title}</h4>
+                    <p className="text-sm text-slate-300 leading-relaxed">{pillar.detail}</p>
                   </div>
                 );
               })}
@@ -129,10 +129,10 @@ const About = ({ motionPaused }) => {
           transition={{ duration: 0.45, delay: 0.08 }}
           className="lg:col-span-6"
         >
-          <span className="text-xs font-extrabold tracking-[0.18em] uppercase text-studioViolet dark:text-primeCyan mb-3 block">
+          <span className="text-xs sm:text-sm font-extrabold tracking-[0.18em] uppercase text-studioViolet dark:text-primeCyan mb-3 block">
             About Infinexa Studio
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#1c1938] dark:text-white mb-5 leading-tight">
+          <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-[#1c1938] dark:text-white mb-5 leading-[1.08] tracking-[-0.02em]">
             We Don&apos;t Just Build Software.
             <br />
             We Architect{' '}
@@ -141,37 +141,37 @@ const About = ({ motionPaused }) => {
             </span>
           </h2>
 
-          <p className="text-base text-slate-700 dark:text-slate-300 mb-7 leading-relaxed">
-            As the parent company, Infinexa Studio drives innovation across multiple sectors. From AI solutions and local-first productivity apps to assistive smart hardware and educational platforms, our goal is to craft digital products that boast next-level UI/UX and unparalleled functionality. We exist to help people by building solutions that craft super marketing stories.
+          <p className="text-base sm:text-lg text-slate-700 dark:text-slate-300 mb-7 leading-relaxed">
+            Infinexa Studio builds digital products combining next-level UI/UX with real engineering—from AI solutions and assistive wearables to education platforms.
           </p>
 
-          <ul className="space-y-3.5">
+          <ul className="space-y-4">
             {[
               {
                 title: 'Software Engineering',
-                text: 'Robust, scalable, and secure architecture across Android, Desktop, Cloud & ESP32.',
+                text: 'Scalable architecture across Android, Desktop, Cloud & ESP32.',
               },
               {
                 title: 'Futuristic UI/UX',
-                text: 'Micro-interactions, spatial motion, glassmorphism, and immersive product design.',
+                text: 'Spatial motion, glassmorphism, and immersive product design.',
               },
               {
                 title: 'AI Integration',
-                text: 'Local-first RAG, Whisper voice intelligence, prompt hubs, and custom-trained gesture ML.',
+                text: 'Local-first RAG, Whisper voice AI, and custom gesture ML.',
               },
             ].map((item, idx) => (
               <li
                 key={idx}
-                className="glass-card rounded-2xl p-4 flex items-start gap-4 transition-colors"
+                className="glass-card rounded-2xl p-4 sm:p-5 flex items-start gap-4 transition-colors"
               >
-                <div className="w-8 h-8 rounded-full bg-[#1c1938] dark:bg-primeCyan text-white dark:text-[#1c1938] flex items-center justify-center shrink-0 mt-0.5 font-bold text-sm shadow-sm">
+                <div className="w-9 h-9 rounded-full bg-[#1c1938] dark:bg-primeCyan text-white dark:text-[#1c1938] flex items-center justify-center shrink-0 mt-0.5 font-bold text-base shadow-sm">
                   ✓
                 </div>
                 <div>
-                  <h3 className="text-[#1c1938] dark:text-white font-extrabold text-base mb-0.5">
+                  <h3 className="text-[#1c1938] dark:text-white font-extrabold text-lg mb-0.5">
                     {item.title}
                   </h3>
-                  <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+                  <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
                     {item.text}
                   </p>
                 </div>

@@ -56,15 +56,15 @@ const Contact = () => {
               Partner With Infinexa Studio
             </span>
 
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1c1938] dark:text-white mb-4 leading-tight">
+            <h2 className="text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-[#1c1938] dark:text-white mb-4 leading-[1.08] tracking-[-0.02em]">
               Let&apos;s Build the{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1c1938] via-studioViolet to-primeCyan dark:from-primeCyan dark:to-white">
                 Future Together
               </span>
             </h2>
 
-            <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
-              Ready to craft your next super marketing story or deploy a custom AI, mobile, or smart-hardware product? Reach out directly to our engineering studio.
+            <p className="text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-7">
+              Ready to launch a custom AI, mobile, or smart-hardware product? Connect directly with our studio.
             </p>
 
             <div className="space-y-3">
@@ -135,11 +135,11 @@ const Contact = () => {
 
         {/* Right: Interactive Project Inquiry Form */}
         <div className="lg:col-span-7 glass-card rounded-[32px] p-7 sm:p-9">
-          <h3 className="text-xl sm:text-2xl font-extrabold text-[#1c1938] dark:text-white mb-1">
+          <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1c1938] dark:text-white mb-1.5">
             Start a Project Inquiry
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-6">
-            Share what you&apos;re building and we&apos;ll prepare a technical roadmap and estimate.
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mb-6">
+            Tell us what you&apos;re building and we&apos;ll share a technical roadmap.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">

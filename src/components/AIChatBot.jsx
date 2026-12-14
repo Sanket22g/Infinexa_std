@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import {
   IoSend,
   IoTrashOutline,
   IoCopyOutline,
   IoCheckmark,
-  IoSparkles,
   IoChevronDown,
 } from 'react-icons/io5';
 import { GROQ_CONFIG } from '../config/groq';
@@ -108,14 +107,15 @@ const renderFormattedContent = (content) => {
 
 const AIChatBot = ({ openSignal = 0 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [mousePos, setMousePos] = useState({
-    x: typeof window !== 'undefined' ? window.innerWidth / 2 : 500,
-    y: typeof window !== 'undefined' ? window.innerHeight / 2 : 400,
-  });
   const [inputMessage, setInputMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState(null);
   const messagesEndRef = useRef(null);
+
+  const eyeOffsetX = useMotionValue(0);
+  const eyeOffsetY = useMotionValue(0);
+  const smoothEyeX = useSpring(eyeOffsetX, { stiffness: 320, damping: 26 });
+  const smoothEyeY = useSpring(eyeOffsetY, { stiffness: 320, damping: 26 });
 
   useEffect(() => {
     if (openSignal > 0) {
@@ -140,13 +140,15 @@ const AIChatBot = ({ openSignal = 0 }) => {
   ];
 
   useEffect(() => {
-    const handleMouseMove = (e) => setMousePos({ x: e.clientX, y: e.clientY });
-    window.addEventListener('mousemove', handleMouseMove);
+    const handleMouseMove = (e) => {
+      const nx = (e.clientX / window.innerWidth) * 10 - 5;
+      const ny = (e.clientY / window.innerHeight) * 10 - 5;
+      eyeOffsetX.set(nx);
+      eyeOffsetY.set(ny);
+    };
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  const eyeX = (mousePos.x / (typeof window !== 'undefined' ? window.innerWidth : 1000)) * 14 - 7;
-  const eyeY = (mousePos.y / (typeof window !== 'undefined' ? window.innerHeight : 800)) * 14 - 7;
+  }, [eyeOffsetX, eyeOffsetY]);
 
   useEffect(() => {
     if (isOpen) {
@@ -259,9 +261,9 @@ const AIChatBot = ({ openSignal = 0 }) => {
             {/* Header */}
             <div className="px-5 py-4 bg-white/60 dark:bg-white/5 border-b border-white/60 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#1c1938] to-studioViolet flex items-center justify-center text-white shadow-md">
-                  <IoSparkles className="text-lg" />
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-white animate-pulse" />
+                <div className="relative w-9 h-9 rounded-full bg-[radial-gradient(circle_at_30%_28%,#a78bfa,#5b21b6_60%,#1e1b4b)] border border-white/50 flex items-center justify-center gap-1 shadow-md">
+                  <span className="w-1.5 h-2 rounded-full bg-white shadow-[0_0_6px_rgba(46,196,182,0.9)]" />
+                  <span className="w-1.5 h-2 rounded-full bg-white shadow-[0_0_6px_rgba(46,196,182,0.9)]" />
                 </div>
                 <div>
                   <h3 className="text-sm font-extrabold text-[#1c1938] dark:text-white">
@@ -385,51 +387,31 @@ const AIChatBot = ({ openSignal = 0 }) => {
         )}
       </AnimatePresence>
 
-      {/* Floating Clay Robot Head Trigger */}
-      <div className="relative flex flex-col items-end">
-        {!isOpen && (
-          <motion.button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="hidden sm:flex items-center gap-1.5 absolute bottom-[84px] right-1 glass-card text-[#1c1938] dark:text-white text-xs font-bold px-3.5 py-2 rounded-2xl rounded-br-none shadow-lg whitespace-nowrap cursor-pointer"
-            initial={{ opacity: 0, scale: 0.85, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.5 }}
-          >
-            <span className="font-mono text-emerald-500 animate-pulse">●</span>
-            <span>Chat with Infinexa AI</span>
-          </motion.button>
-        )}
+      {/* Simple 3D Orb Trigger with Simple Eyes */}
+      <motion.button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label={isOpen ? 'Close Infinexa AI Assistant' : 'Open Infinexa AI Assistant'}
+        title="Infinexa AI Assistant"
+        className="relative w-16 h-16 rounded-full bg-[radial-gradient(circle_at_32%_28%,#c4b5fd_0%,#7c3aed_42%,#312e81_82%,#1e1b4b_100%)] dark:bg-[radial-gradient(circle_at_32%_28%,#5eead4_0%,#6366f1_48%,#1e1b4b_90%)] border border-white/60 shadow-[0_16px_38px_rgba(67,56,202,0.45),inset_0_-8px_16px_rgba(15,10,40,0.45)] flex items-center justify-center cursor-pointer overflow-hidden"
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.94 }}
+      >
+        {/* Top-left 3D Sphere Specular Highlight */}
+        <span
+          aria-hidden="true"
+          className="absolute top-2 left-3 w-6 h-3.5 rounded-full bg-white/40 blur-[2px] -rotate-25 pointer-events-none"
+        />
 
-        <motion.button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? 'Close Infinexa AI Assistant' : 'Open Infinexa AI Assistant'}
-          className="w-16 h-16 md:w-[72px] md:h-[72px] glass-card border-2 border-white dark:border-primeCyan/70 rounded-bl-[42%] rounded-br-[42%] rounded-tl-3xl rounded-tr-3xl shadow-[0_14px_35px_rgba(28,25,56,0.28)] flex items-center justify-center cursor-pointer relative overflow-hidden group"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.95 }}
+        {/* Simple Tracking Eyes */}
+        <motion.div
+          style={{ x: smoothEyeX, y: smoothEyeY }}
+          className="relative z-10 flex items-center gap-2.5 pointer-events-none"
         >
-          <div className="flex gap-2.5 relative z-10 w-full justify-center -mt-1.5">
-            <div className="w-4 h-6 md:w-4.5 md:h-7 bg-[#1c1938] dark:bg-white rounded-[40%] overflow-hidden flex items-center justify-center">
-              <motion.div
-                className="w-2.5 h-2.5 bg-primeCyan rounded-full"
-                animate={{ x: eyeX, y: eyeY }}
-                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              />
-            </div>
-            <div className="w-4 h-6 md:w-4.5 md:h-7 bg-[#1c1938] dark:bg-white rounded-[40%] overflow-hidden flex items-center justify-center">
-              <motion.div
-                className="w-2.5 h-2.5 bg-primeCyan rounded-full"
-                animate={{ x: eyeX, y: eyeY }}
-                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              />
-            </div>
-          </div>
-          <div className="absolute top-[36px] md:top-[42px] left-2.5 w-3 h-1.5 bg-pink-500/60 blur-[2px] rounded-full" />
-          <div className="absolute top-[36px] md:top-[42px] right-2.5 w-3 h-1.5 bg-pink-500/60 blur-[2px] rounded-full" />
-          <div className="absolute top-[44px] md:top-[49px] left-1/2 -translate-x-1/2 w-3.5 h-1.5 border-b-2 border-[#1c1938]/75 dark:border-white/75 rounded-full" />
-        </motion.button>
-      </div>
+          <span className="w-2.5 h-4 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
+          <span className="w-2.5 h-4 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
+        </motion.div>
+      </motion.button>
     </div>
   );
 };

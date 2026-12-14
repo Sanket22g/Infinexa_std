@@ -40,7 +40,7 @@ const NewsBanner = ({ motionPaused, onFlyToApp }) => {
 
             <h2
               id="ai-news-heading"
-              className="text-2xl sm:text-3xl font-extrabold text-[#1c1938] dark:text-white leading-tight mb-3"
+              className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#1c1938] dark:text-white leading-[1.1] tracking-[-0.02em] mb-4"
             >
               MyAiUpdate —{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1c1938] via-studioViolet to-primeCyan dark:from-primeCyan dark:to-white">
@@ -48,8 +48,8 @@ const NewsBanner = ({ motionPaused, onFlyToApp }) => {
               </span>
             </h2>
 
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-5">
-              Stay ahead of every model launch, research paper, and developer release. Powered by autonomous AI agent crowdsourcing, MyAiUpdate delivers crisp synthesized reports on Android (Play Store) in both dark and light modes.
+            <p className="text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
+              Daily 9:00 AM IST AI briefings synthesized by autonomous agents—covering model releases, research, and tools on Google Play.
             </p>
 
             <div className="flex flex-wrap gap-2 mb-6">
