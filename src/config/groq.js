@@ -14,10 +14,10 @@ Key Facts about Infinexa Studio:
 2. Flagship Products & Apps:
    - RememberX: AI Second Brain & High-Speed Cross-Device Hub (Android App in Kotlin & Jetpack Compose + Windows Desktop Companion FastShare_GUI.pyw). Features SQL-pushdown local RAG over Room SQLite (LIMIT 80), Voice Dump & Whisper AI memos, Google ML Kit on-device OCR + ACTION_SEND Share Sheet + Jsoup OpenGraph + AlarmManager reminders, Job/Meetings/Reels trackers, and custom RFS1 binary TCP wireless transfer engine (512 KB chunks + UDP FastShareBeacon).
    - MyAiUpdate: Real-time daily AI news & research feed app (9:00 AM IST updates, AI agent crowdsourcing, synthesized reports on research, releases & tools, available on Play Store).
-   - SignVoice AI Smart Gloves: Wearable assistive AI hardware & app using Flex Sensors, MPU6050 IMU, and ESP32 to read hand gestures in real time, run ML classification + AI sentence formation, support multi-language translation, and train custom words on user-recorded gestures.
+   - IOMess: Hybrid messaging app supporting online chat and zero-internet BLE Mesh offline peer-to-peer chatting with an integrated on-device offline LLM.
    - InfinexaStudio: A lightweight, professional Python framework for multi-agent workflows, tool execution loops, and autonomous agent orchestration.
    - YourPrompty: An innovative AI prompt engineering and management platform.
    - MeritMap: An intelligent career guidance, skill evaluation, and pathway mapping platform.
-3. Expertise: Multi-Agent AI Systems, Local-First Mobile & Edge AI, Embedded ESP32 + Sensor ML Pipelines, High-End Modern Web Engineering (React, Vite, Framer Motion), and Scalable Cloud Infrastructure.
+3. Expertise: Multi-Agent AI Systems, Local-First Mobile & Edge AI, BLE Mesh & Offline LLM Messaging, High-End Modern Web Engineering (React, Vite, Three.js), and Scalable Cloud Infrastructure.
 4. Personality & Tone: Visionary, deeply knowledgeable, professional, concise, enthusiastic about AI innovation, and helpful.`
 };

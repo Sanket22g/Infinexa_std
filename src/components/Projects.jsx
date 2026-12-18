@@ -1,279 +1,208 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValueEvent,
+  useReducedMotion,
+} from 'framer-motion';
 import {
   IoArrowForward,
   IoArrowBack,
-  IoRocketOutline,
   IoClose,
   IoOpenOutline,
-  IoDocumentTextOutline,
   IoCheckmarkCircle,
-  IoSparkles,
-  IoHardwareChipOutline,
-  IoLanguageOutline,
-  IoAddCircleOutline,
 } from 'react-icons/io5';
 import { APPS_DATA, AppLogoAvatar } from '../data/appsData';
 
-const GLOVE_PRESETS = [
-  {
-    id: 'greet',
-    gesture: 'Wave + Open Palm',
-    flex: [12, 14, 15, 16, 18],
-    mpu: { pitch: '+18°', roll: '-6°', yaw: '+42°' },
-    tokens: ['HELLO', 'NICE', 'MEET', 'YOU'],
-    translations: {
-      English: 'Hello, it is really nice to meet you today!',
-      Hindi: 'नमस्ते, आज आपसे मिलकर बहुत अच्छा लगा!',
-      Spanish: '¡Hola, es un placer conocerte hoy!',
-      Japanese: 'こんにちは、今日お会いできて嬉しいです！',
-    },
-  },
-  {
-    id: 'water',
-    gesture: 'Three-Finger Tap + Tilt',
-    flex: [78, 15, 14, 16, 82],
-    mpu: { pitch: '-24°', roll: '+12°', yaw: '-8°' },
-    tokens: ['NEED', 'WATER', 'PLEASE'],
-    translations: {
-      English: 'Could I please have a glass of water?',
-      Hindi: 'क्या मुझे कृपया एक गिलास पानी मिल सकता है?',
-      Spanish: '¿Me podrías dar un vaso de agua por favor?',
-      Japanese: 'お水をいただけますか？',
-    },
-  },
-  {
-    id: 'help',
-    gesture: 'Thumb-Up + Wrist Lift',
-    flex: [10, 88, 90, 91, 89],
-    mpu: { pitch: '+35°', roll: '+4°', yaw: '+10°' },
-    tokens: ['ASSIST', 'NOW', 'URGENT'],
-    translations: {
-      English: 'I need quick assistance right now, thank you.',
-      Hindi: 'मुझे अभी तुरंत सहायता चाहिए, धन्यवाद।',
-      Spanish: 'Necesito ayuda rápida ahora mismo, gracias.',
-      Japanese: '今すぐサポートが必要です。ありがとうございます。',
-    },
-  },
-];
+/**
+ * Single card inside the Sticky Stacked / Circular-Arc Scroll Deck.
+ * Only animates GPU-composited transform & opacity for silky 60fps performance.
+ */
+const StackedProjectCard = ({
+  app,
+  idx,
+  total,
+  scrollYProgress,
+  isCurrent,
+  onOpenDetails,
+}) => {
+  const step = 1 / (total - 1);
+  const center = idx * step;
 
-const SmartGlovesInteractiveStage = () => {
-  const [presetIdx, setPresetIdx] = useState(0);
-  const [lang, setLang] = useState('English');
-  const [customWord, setCustomWord] = useState('');
-  const [trainedWords, setTrainedWords] = useState(['INFINEXA', 'COFFEE', 'CALL MOM']);
-  const [justTrained, setJustTrained] = useState(false);
+  // Card lifecycle relative to scrollYProgress:
+  // [farBehind -> nextInStack -> activeFront -> arcExit]
+  const farStart = Math.max(0, center - step * 2);
+  const behindStart = Math.max(0, center - step);
+  const exitEnd = Math.min(1, center + step * 0.9);
 
-  const preset = GLOVE_PRESETS[presetIdx];
+  // Build strictly increasing keyframe stops
+  let inputRange;
+  let scaleRange;
+  let yRange;
+  let xRange;
+  let rotateRange;
+  let opacityRange;
 
-  const handleTrainWord = (e) => {
-    e.preventDefault();
-    const cleaned = customWord.trim().toUpperCase();
-    if (!cleaned) return;
-    if (!trainedWords.includes(cleaned)) {
-      setTrainedWords((prev) => [cleaned, ...prev.slice(0, 4)]);
-    }
-    setCustomWord('');
-    setJustTrained(true);
-    setTimeout(() => setJustTrained(false), 2500);
-  };
+  if (idx === 0) {
+    inputRange = [0, step * 0.15, exitEnd];
+    scaleRange = [1, 1, 0.92];
+    yRange = [0, 0, -48];
+    xRange = [0, 0, -140];
+    rotateRange = [0, 0, -7];
+    opacityRange = [1, 1, 0];
+  } else if (idx === total - 1) {
+    inputRange = [farStart, behindStart, center];
+    scaleRange = [0.88, 0.94, 1];
+    yRange = [42, 20, 0];
+    xRange = [36, 16, 0];
+    rotateRange = [4, 2, 0];
+    opacityRange = [0.45, 0.85, 1];
+  } else {
+    inputRange =
+      farStart < behindStart
+        ? [farStart, behindStart, center, exitEnd]
+        : [0, center, exitEnd];
+    scaleRange =
+      farStart < behindStart ? [0.88, 0.94, 1, 0.92] : [0.94, 1, 0.92];
+    yRange = farStart < behindStart ? [42, 20, 0, -48] : [20, 0, -48];
+    xRange = farStart < behindStart ? [36, 16, 0, -140] : [16, 0, -140];
+    rotateRange = farStart < behindStart ? [4, 2, 0, -7] : [2, 0, -7];
+    opacityRange =
+      farStart < behindStart ? [0.45, 0.85, 1, 0] : [0.85, 1, 0];
+  }
+
+  const scale = useTransform(scrollYProgress, inputRange, scaleRange);
+  const y = useTransform(scrollYProgress, inputRange, yRange);
+  const x = useTransform(scrollYProgress, inputRange, xRange);
+  const rotate = useTransform(scrollYProgress, inputRange, rotateRange);
+  const opacity = useTransform(scrollYProgress, inputRange, opacityRange);
 
   return (
-    <div className="w-full h-full flex flex-col justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1c1938] via-[#2b2163] to-[#132f4c] text-white border border-white/20 shadow-inner">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <IoHardwareChipOutline className="text-primeCyan text-lg" />
-          <span className="text-[11px] font-extrabold tracking-wider uppercase text-primeCyan">
-            ESP32 + Flex + MPU6050 Live Pipeline
+    <motion.div
+      style={{
+        scale,
+        y,
+        x,
+        rotate,
+        opacity,
+        zIndex: total - idx,
+        pointerEvents: isCurrent ? 'auto' : 'none',
+      }}
+      className="absolute inset-0 will-change-transform"
+    >
+      <div className="h-full w-full rounded-[32px] bg-white dark:bg-[#12141c] border border-black/10 dark:border-white/15 shadow-[0_24px_60px_-15px_rgba(11,13,18,0.16)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] p-6 sm:p-10 flex flex-col justify-between">
+        {/* Top Row: Logo + Index + Status */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <AppLogoAvatar app={app} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />
+            <div>
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 block mb-1">
+                0{idx + 1} / 0{total} · {app.tag}
+              </span>
+              <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#0b0d12] dark:text-white leading-none">
+                {app.title}
+              </h3>
+            </div>
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            {app.status}
           </span>
         </div>
-        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono">
-          ● ML + AI ACTIVE
-        </span>
-      </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {GLOVE_PRESETS.map((g, i) => (
-          <button
-            key={g.id}
-            type="button"
-            onClick={() => setPresetIdx(i)}
-            className={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
-              presetIdx === i
-                ? 'bg-white text-[#1c1938] shadow-md'
-                : 'bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15'
-            }`}
-          >
-            {g.gesture}
-          </button>
-        ))}
-      </div>
+        {/* Middle: Crisp Summary & Core Tech */}
+        <div className="my-auto py-5">
+          <p className="text-base sm:text-xl font-medium text-[#0b0d12] dark:text-slate-100 leading-relaxed max-w-2xl mb-5">
+            {app.shortInfo}
+          </p>
 
-      <div className="grid grid-cols-2 gap-3 bg-white/5 rounded-2xl p-3 border border-white/10">
-        <div>
-          <div className="text-[10px] font-mono uppercase text-slate-300 mb-1.5">
-            5x Flex Sensors (Bend %)
-          </div>
-          <div className="flex items-end gap-1.5 h-12">
-            {preset.flex.map((val, idx) => (
-              <div key={idx} className="flex-1 flex flex-col items-center gap-0.5">
-                <div className="w-full bg-white/10 rounded-full h-9 flex items-end overflow-hidden">
-                  <div
-                    className="w-full bg-gradient-to-t from-fuchsia-500 to-cyan-400 rounded-full transition-all duration-300"
-                    style={{ height: `${val}%` }}
-                  />
-                </div>
-                <span className="text-[9px] font-mono text-slate-300">F{idx + 1}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between">
-          <div className="text-[10px] font-mono uppercase text-slate-300">MPU6050 IMU</div>
-          <div className="grid grid-cols-3 gap-1 text-center my-auto">
-            {Object.entries(preset.mpu).map(([axis, deg]) => (
-              <div key={axis} className="bg-white/10 rounded-lg py-1 px-0.5">
-                <div className="text-[8px] uppercase text-slate-400">{axis}</div>
-                <div className="text-[11px] font-mono font-bold text-primeCyan">{deg}</div>
-              </div>
-            ))}
-          </div>
-          <div className="text-[10px] font-mono text-fuchsia-300 truncate">
-            {preset.tokens.join(' + ')}
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white/10 rounded-2xl p-3 border border-white/15">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-300">
-            <IoLanguageOutline />
-            AI Sentence Builder Output
-          </span>
-          <div className="flex gap-1">
-            {Object.keys(preset.translations).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLang(l)}
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-colors ${
-                  lang === l
-                    ? 'bg-primeCyan text-[#1c1938]'
-                    : 'bg-white/10 text-slate-200 hover:bg-white/20'
-                }`}
+          <div className="flex flex-wrap gap-2">
+            {app.stack.map((tech) => (
+              <span
+                key={tech}
+                className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#0b0d12] dark:text-slate-200"
               >
-                {l}
-              </button>
+                {tech}
+              </span>
             ))}
           </div>
         </div>
-        <p className="text-xs sm:text-sm font-bold text-white leading-snug">
-          “{preset.translations[lang]}”
-        </p>
-      </div>
 
-      <form onSubmit={handleTrainWord} className="flex items-center gap-2">
-        <label htmlFor="glove-custom-word" className="visually-hidden">
-          Train custom gesture word
-        </label>
-        <input
-          id="glove-custom-word"
-          type="text"
-          value={customWord}
-          onChange={(e) => setCustomWord(e.target.value)}
-          placeholder="Add custom gesture word..."
-          className="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs text-white placeholder-slate-300 outline-none focus:border-primeCyan"
-        />
-        <button
-          type="submit"
-          className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-fuchsia-500 to-cyan-400 text-[#1c1938] text-[10px] font-extrabold uppercase tracking-wider cursor-pointer flex items-center gap-1 shrink-0"
-        >
-          <IoAddCircleOutline className="text-sm" />
-          <span>{justTrained ? 'Trained!' : 'Train AI'}</span>
-        </button>
-      </form>
-
-      <div className="flex flex-wrap gap-1">
-        {trainedWords.map((w) => (
-          <span
-            key={w}
-            className="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono text-cyan-200"
+        {/* Bottom: Clean Actions */}
+        <div className="pt-5 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => onOpenDetails(app)}
+            className="px-6 py-3 rounded-2xl bg-studioPink hover:bg-pink-600 text-white text-xs sm:text-sm font-bold shadow-[0_10px_24px_rgba(236,72,153,0.32)] transition-transform hover:scale-[1.02] cursor-pointer inline-flex items-center gap-2"
           >
-            #{w}
+            <span>View Full Specs</span>
+            <IoArrowForward />
+          </button>
+
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            {idx < total - 1
+              ? 'Scroll down for next app ↓'
+              : 'All 6 working products explored ✓'}
           </span>
-        ))}
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
-const Projects = ({
-  searchQuery,
-  setSearchQuery,
-  selectedAppId,
-  setSelectedAppId,
-  motionPaused,
-}) => {
+const Projects = ({ motionPaused }) => {
   const prefersReducedMotion = useReducedMotion();
-  const animateMotion = !prefersReducedMotion && !motionPaused;
+  const useDeckScroll = !prefersReducedMotion && !motionPaused;
 
-  const [flyDir, setFlyDir] = useState(1);
+  const trackRef = useRef(null);
+  const dialogRef = useRef(null);
   const [modalApp, setModalApp] = useState(null);
-  const detailDialogRef = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(0);
 
-  const filteredApps = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return APPS_DATA;
-    return APPS_DATA.filter((app) => {
-      const haystack = [
-        app.title,
-        app.shortLabel,
-        app.category,
-        app.badge,
-        app.headline,
-        app.summary,
-        app.overview,
-        ...app.techStack,
-        ...app.highlights.map((h) => `${h.title} ${h.desc}`),
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [searchQuery]);
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  });
 
-  const activeIndex = useMemo(() => {
-    const idx = filteredApps.findIndex((a) => a.id === selectedAppId);
-    return idx >= 0 ? idx : 0;
-  }, [filteredApps, selectedAppId]);
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const nextIdx = Math.min(
+      APPS_DATA.length - 1,
+      Math.max(0, Math.round(latest * (APPS_DATA.length - 1)))
+    );
+    if (nextIdx !== activeIdx) {
+      setActiveIdx(nextIdx);
+    }
+  });
 
-  const activeApp = filteredApps[activeIndex] || APPS_DATA[0];
+  const scrollToCard = (idx) => {
+    const clamped = Math.max(0, Math.min(APPS_DATA.length - 1, idx));
+    setActiveIdx(clamped);
 
-  const switchApp = (nextIdx, dir) => {
-    if (filteredApps.length === 0) return;
-    const wrapped = (nextIdx + filteredApps.length) % filteredApps.length;
-    setFlyDir(dir);
-    setSelectedAppId(filteredApps[wrapped].id);
+    if (useDeckScroll && trackRef.current) {
+      const top = trackRef.current.getBoundingClientRect().top + window.scrollY;
+      const scrollable = Math.max(0, trackRef.current.offsetHeight - window.innerHeight);
+      const fraction = APPS_DATA.length > 1 ? clamped / (APPS_DATA.length - 1) : 0;
+      window.scrollTo({
+        top: top + scrollable * fraction,
+        behavior: 'smooth',
+      });
+    }
   };
 
-  const handleSelectTab = (appId, idx) => {
-    setFlyDir(idx >= activeIndex ? 1 : -1);
-    setSelectedAppId(appId);
-  };
-
-  const openCaseStudy = (app) => {
+  const openDetails = (app) => {
     setModalApp(app);
-    detailDialogRef.current?.showModal();
+    dialogRef.current?.showModal();
   };
 
-  const closeCaseStudy = () => {
-    detailDialogRef.current?.close();
+  const closeDetails = () => {
+    dialogRef.current?.close();
     setModalApp(null);
   };
 
   useEffect(() => {
-    const dialog = detailDialogRef.current;
+    const dialog = dialogRef.current;
     if (!dialog) return;
     const handleClose = () => setModalApp(null);
     dialog.addEventListener('close', handleClose);
@@ -291,7 +220,7 @@ const Projects = ({
       pressedOutside = outside(e);
     };
     const onUp = (e) => {
-      if (pressedOutside && outside(e)) closeCaseStudy();
+      if (pressedOutside && outside(e)) closeDetails();
     };
     dialog.addEventListener('pointerdown', onDown);
     dialog.addEventListener('pointerup', onUp);
@@ -302,406 +231,246 @@ const Projects = ({
     };
   }, []);
 
-  // Fast, compositor-only (transform + opacity) fly transition — zero lag
-  const cardVariants = {
-    enter: (dir) =>
-      animateMotion
-        ? { opacity: 0, x: dir > 0 ? 64 : -64, scale: 0.96 }
-        : { opacity: 0 },
-    center: {
-      opacity: 1,
-      x: 0,
-      scale: 1,
-      transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
-    },
-    exit: (dir) =>
-      animateMotion
-        ? { opacity: 0, x: dir > 0 ? -64 : 64, scale: 0.96, transition: { duration: 0.18 } }
-        : { opacity: 0, transition: { duration: 0.12 } },
-  };
-
   return (
-    <section
-      id="projects"
-      className="px-5 sm:px-10 py-16 sm:py-24 border-t border-white/45 dark:border-white/10"
-    >
-      {/* Header + Prev / Bypass Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9">
-        <div>
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold tracking-[0.18em] uppercase text-studioViolet dark:text-primeCyan mb-3">
-            <IoRocketOutline className="text-base" />
-            <span>Interactive App Dock &amp; Showcase</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-[#1c1938] dark:text-white leading-[1.08] tracking-[-0.02em]">
-            Flagship{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1c1938] via-studioViolet to-primeCyan dark:from-white dark:via-primeCyan dark:to-studioViolet">
-              Apps &amp; Hardware AI
+    <section id="projects" className="relative z-20 py-20 sm:py-24">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-8">
+        {/* Editorial Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-6 border-b border-black/10 dark:border-white/10">
+          <div>
+            <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block mb-2">
+              (03) // Working Projects
             </span>
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mt-3 max-w-2xl leading-relaxed">
-            Select an app logo to inspect its architecture, or click <strong>Bypass &amp; Fly Next →</strong>.
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[-0.025em] text-[#0b0d12] dark:text-white leading-none">
+              Shipped Products
+            </h2>
+          </div>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-md">
+            Scroll through the deck—each app rises forward one by one as the previous card arcs away.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => switchApp(activeIndex - 1, -1)}
-            disabled={filteredApps.length <= 1}
-            className="px-5 py-2.5 rounded-full glass-card text-xs sm:text-sm font-bold text-[#1c1938] dark:text-white hover:scale-105 disabled:opacity-40 transition-transform cursor-pointer flex items-center gap-1.5"
-          >
-            <IoArrowBack />
-            <span>Prev</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => switchApp(activeIndex + 1, 1)}
-            disabled={filteredApps.length <= 1}
-            className="px-6 py-2.5 rounded-full bg-[#1c1938] dark:bg-white text-white dark:text-[#1c1938] text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-lg hover:scale-105 disabled:opacity-40 transition-transform cursor-pointer flex items-center gap-1.5"
-          >
-            <span>Bypass &amp; Fly Next</span>
-            <IoArrowForward />
-          </button>
-        </div>
-      </div>
-
-      {filteredApps.length === 0 ? (
-        <div className="glass-card rounded-3xl p-8 text-center mb-8">
-          <p className="text-base font-bold text-[#1c1938] dark:text-white mb-2">
-            No apps matched “{searchQuery}”
-          </p>
-          <button
-            type="button"
-            onClick={() => setSearchQuery('')}
-            className="px-5 py-2 rounded-full bg-[#1c1938] dark:bg-primeCyan text-white dark:text-[#1c1938] text-xs font-bold uppercase tracking-wider cursor-pointer"
-          >
-            Reset Search
-          </button>
-        </div>
-      ) : (
-        <>
-          {/* Sleek App Logo Runway */}
+        {/* Famous Sticky Stacked / Circular-Arc Card Deck on Scroll */}
+        {useDeckScroll ? (
           <div
-            role="tablist"
-            aria-label="Infinexa Studio Apps"
-            className="flex gap-2.5 overflow-x-auto pb-2 mb-6 no-scrollbar"
+            ref={trackRef}
+            className="relative"
+            style={{ height: `${APPS_DATA.length * 58}vh` }}
           >
-            {filteredApps.map((app, idx) => {
-              const isSelected = app.id === activeApp.id;
-              return (
-                <button
-                  key={app.id}
-                  role="tab"
-                  aria-selected={isSelected}
-                  type="button"
-                  onClick={() => handleSelectTab(app.id, idx)}
-                  className={`shrink-0 flex items-center gap-2.5 px-3.5 py-2 rounded-2xl transition-all duration-200 cursor-pointer text-left ${
-                    isSelected
-                      ? 'bg-[#1c1938] dark:bg-white text-white dark:text-[#1c1938] shadow-[0_10px_24px_rgba(28,25,56,0.24)] scale-[1.02]'
-                      : 'glass-card text-[#1c1938] dark:text-white hover:bg-white dark:hover:bg-white/15'
-                  }`}
+            <div className="sticky top-20 sm:top-24 flex flex-col gap-6">
+              {/* Top App Logo Selector Pills + Prev/Next */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  role="tablist"
+                  aria-label="Working projects deck"
+                  className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"
                 >
-                  <AppLogoAvatar app={app} sizeClass="w-9 h-9 rounded-xl" />
-                  <div>
-                    <div className="text-xs font-extrabold leading-tight flex items-center gap-1.5">
-                      <span>{app.title}</span>
-                      <span
-                        className={`text-[10px] font-mono ${
-                          isSelected
-                            ? 'text-primeCyan dark:text-studioViolet'
-                            : 'text-slate-400'
+                  {APPS_DATA.map((app, idx) => {
+                    const isCur = idx === activeIdx;
+                    return (
+                      <button
+                        key={app.id}
+                        role="tab"
+                        aria-selected={isCur}
+                        type="button"
+                        onClick={() => scrollToCard(idx)}
+                        className={`shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                          isCur
+                            ? 'bg-[#0b0d12] dark:bg-white text-white dark:text-[#0b0d12] shadow-md scale-[1.03]'
+                            : 'studio-card text-[#0b0d12] dark:text-slate-300 hover:border-emerald-500'
                         }`}
                       >
-                        0{idx + 1}
-                      </span>
-                    </div>
-                    <div
-                      className={`text-[10px] font-medium ${
-                        isSelected
-                          ? 'text-slate-200 dark:text-slate-600'
-                          : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {app.shortLabel}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Single Active Showcase Stage (Crisp, Zero-Overlap, 60fps Fly Transition) */}
-          <div className="overflow-hidden mb-10">
-            <AnimatePresence mode="wait" custom={flyDir}>
-              <motion.article
-                key={activeApp.id}
-                custom={flyDir}
-                variants={cardVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="glass-card rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_rgba(28,25,56,0.14)]"
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-stretch">
-                  {/* Left Showcase Media / Interactive Gloves */}
-                  <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <AppLogoAvatar app={activeApp} sizeClass="w-14 h-14" />
-                        <div className="min-w-0">
-                          <span className="inline-block px-3 py-0.5 rounded-full bg-studioViolet/15 dark:bg-primeCyan/15 text-studioViolet dark:text-primeCyan text-[11px] font-extrabold uppercase tracking-wider">
-                            {activeApp.badge}
-                          </span>
-                          <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1c1938] dark:text-white leading-tight truncate mt-0.5">
-                            {activeApp.title}
-                          </h3>
-                        </div>
-                      </div>
-                      <span className="text-xs sm:text-sm font-mono font-bold text-slate-500 dark:text-slate-400 shrink-0">
-                        {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                        {String(filteredApps.length).padStart(2, '0')}
-                      </span>
-                    </div>
-
-                    <div className="relative flex-1 min-h-[280px] sm:min-h-[340px] rounded-2xl overflow-hidden bg-slate-950 border border-white/40 dark:border-white/15 flex items-center justify-center">
-                      {activeApp.interactiveGloves ? (
-                        <SmartGlovesInteractiveStage />
-                      ) : (
-                        <img
-                          src={activeApp.image}
-                          alt={`${activeApp.title} showcase`}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      {activeApp.techStack.slice(0, 6).map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-3 py-1 rounded-full bg-slate-100/90 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 text-xs font-semibold text-[#1c1938] dark:text-slate-200"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {activeApp.techStack.length > 6 && (
-                        <span className="px-3 py-1 rounded-full bg-studioViolet/15 text-studioViolet dark:text-primeCyan text-xs font-bold">
-                          +{activeApp.techStack.length - 6} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Right Features & Concise Overview (Full Write-Up in Modal) */}
-                  <div className="lg:col-span-6 flex flex-col justify-between gap-5">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-studioViolet dark:text-primeCyan mb-1.5">
-                        {activeApp.category}
-                      </p>
-                      <h4 className="text-xl sm:text-2xl font-extrabold text-[#1c1938] dark:text-white leading-snug mb-2">
-                        {activeApp.headline}
-                      </h4>
-                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed mb-5">
-                        {activeApp.shortSummary || activeApp.summary}
-                      </p>
-
-                      <div className="text-xs font-extrabold uppercase tracking-wider text-[#1c1938] dark:text-white flex items-center gap-1.5 mb-3">
-                        <IoSparkles className="text-studioViolet dark:text-primeCyan" />
-                        <span>Core Highlights</span>
-                      </div>
-
-                      <ul className="space-y-2.5">
-                        {activeApp.highlights.slice(0, 4).map((item, i) => (
-                          <li
-                            key={i}
-                            className="rounded-2xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 px-4 py-3 flex items-center gap-3"
-                          >
-                            <IoCheckmarkCircle className="text-studioViolet dark:text-primeCyan text-lg shrink-0" />
-                            <span className="text-sm font-bold text-[#1c1938] dark:text-white">
-                              {item.title}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => openCaseStudy(activeApp)}
-                          className="px-6 py-3 rounded-full bg-[#1c1938] hover:bg-[#2a2554] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#1c1938] text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition-transform hover:scale-[1.03] cursor-pointer flex items-center gap-2"
-                        >
-                          <IoDocumentTextOutline className="text-base" />
-                          <span>Full Write-Up</span>
-                        </button>
-
-                        {activeApp.external && (
-                          <a
-                            href={activeApp.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-5 py-3 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-[#1c1938] dark:text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:scale-[1.03] transition-transform flex items-center gap-1.5"
-                          >
-                            <span>GitHub</span>
-                            <IoOpenOutline />
-                          </a>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => switchApp(activeIndex + 1, 1)}
-                        className="px-5 py-3 rounded-full bg-studioViolet/15 hover:bg-studioViolet/25 dark:bg-primeCyan/15 dark:hover:bg-primeCyan/25 text-studioViolet dark:text-primeCyan text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
-                      >
-                        <span>Bypass to Next</span>
-                        <IoArrowForward />
+                        <AppLogoAvatar app={app} sizeClass="w-6 h-6 rounded-lg" />
+                        <span>{app.title}</span>
                       </button>
-                    </div>
-                  </div>
+                    );
+                  })}
                 </div>
-              </motion.article>
-            </AnimatePresence>
-          </div>
 
-          {/* All Apps Quick-Jump Bento Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredApps.map((app, idx) => {
-              const isCurrent = app.id === activeApp.id;
-              return (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => scrollToCard(activeIdx - 1)}
+                    disabled={activeIdx <= 0}
+                    aria-label="Previous project"
+                    className="w-9 h-9 rounded-full studio-card flex items-center justify-center disabled:opacity-35 hover:border-studioPink transition-colors cursor-pointer"
+                  >
+                    <IoArrowBack />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToCard(activeIdx + 1)}
+                    disabled={activeIdx >= APPS_DATA.length - 1}
+                    aria-label="Next project"
+                    className="w-9 h-9 rounded-full studio-card flex items-center justify-center disabled:opacity-35 hover:border-studioPink transition-colors cursor-pointer"
+                  >
+                    <IoArrowForward />
+                  </button>
+                </div>
+              </div>
+
+              {/* Deck Stage (Front card + upcoming cards stacked from behind) */}
+              <div className="relative w-full max-w-4xl mx-auto h-[420px] sm:h-[400px]">
+                {APPS_DATA.map((app, idx) => (
+                  <StackedProjectCard
+                    key={app.id}
+                    app={app}
+                    idx={idx}
+                    total={APPS_DATA.length}
+                    scrollYProgress={scrollYProgress}
+                    isCurrent={idx === activeIdx}
+                    onOpenDetails={openDetails}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* Reduced-Motion / Paused Fallback: Single Active Card + Selector */
+          <div className="space-y-6">
+            <div className="flex flex-wrap gap-2">
+              {APPS_DATA.map((app, idx) => (
                 <button
                   key={app.id}
                   type="button"
-                  onClick={() => {
-                    handleSelectTab(app.id, idx);
-                    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`glass-card rounded-3xl p-5 flex flex-col justify-between text-left transition-transform duration-200 cursor-pointer hover:-translate-y-1 ${
-                    isCurrent
-                      ? 'ring-2 ring-studioViolet dark:ring-primeCyan'
-                      : ''
+                  onClick={() => setActiveIdx(idx)}
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer ${
+                    idx === activeIdx
+                      ? 'bg-[#0b0d12] dark:bg-white text-white dark:text-[#0b0d12]'
+                      : 'studio-card text-[#0b0d12] dark:text-slate-300'
                   }`}
                 >
-                  <div className="w-full">
-                    <div className="flex items-start justify-between gap-3 mb-3.5">
-                      <AppLogoAvatar app={app} sizeClass="w-12 h-12" />
-                      <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 text-[10px] font-bold text-studioViolet dark:text-primeCyan">
-                        {app.badge}
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-extrabold text-[#1c1938] dark:text-white">
-                      {app.title}
-                    </h3>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                      {app.category}
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 mb-4">
-                      {app.shortSummary || app.overview}
-                    </p>
-                  </div>
-
-                  <div className="w-full pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#1c1938] dark:text-primeCyan">
-                    <span>{isCurrent ? 'Viewing Now' : 'Fly to Explore'}</span>
-                    <IoArrowForward />
-                  </div>
+                  <AppLogoAvatar app={app} sizeClass="w-6 h-6 rounded-lg" />
+                  <span>{app.title}</span>
                 </button>
-              );
-            })}
-          </div>
-        </>
-      )}
+              ))}
+            </div>
 
-      {/* Native <dialog> Full Portfolio Write-Up Modal */}
+            {(() => {
+              const app = APPS_DATA[activeIdx];
+              return (
+                <div className="max-w-4xl mx-auto studio-card rounded-[32px] p-7 sm:p-10 flex flex-col justify-between gap-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <AppLogoAvatar app={app} sizeClass="w-16 h-16 sm:w-20 sm:h-20" />
+                      <div>
+                        <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 block mb-1">
+                          0{activeIdx + 1} / 0{APPS_DATA.length} · {app.tag}
+                        </span>
+                        <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#0b0d12] dark:text-white">
+                          {app.title}
+                        </h3>
+                      </div>
+                    </div>
+                    <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                      {app.status}
+                    </span>
+                  </div>
+                  <p className="text-base sm:text-xl font-medium text-[#0b0d12] dark:text-slate-100 leading-relaxed">
+                    {app.shortInfo}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {app.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-semibold"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => openDetails(app)}
+                      className="px-6 py-3 rounded-2xl bg-studioPink text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>View Full Specs</span>
+                      <IoArrowForward />
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+      </div>
+
+      {/* Native <dialog> Clean Specs Modal */}
       <dialog
-        ref={detailDialogRef}
+        ref={dialogRef}
         closedby="any"
-        aria-labelledby="case-study-title"
-        className="rounded-3xl shadow-2xl w-full max-w-3xl"
+        aria-labelledby="project-spec-title"
+        className="rounded-3xl shadow-2xl w-full max-w-2xl"
       >
         {modalApp && (
-          <div className="glass-shell rounded-3xl p-6 sm:p-8 text-[#1c1938] dark:text-white max-h-[85dvh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-4 mb-5">
-              <div className="flex items-center gap-3.5">
-                <AppLogoAvatar app={modalApp} sizeClass="w-14 h-14" />
+          <div className="bg-white dark:bg-[#12141c] text-[#0b0d12] dark:text-white rounded-3xl border border-black/10 dark:border-white/15 p-6 sm:p-8 max-h-[85dvh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div className="flex items-center gap-4">
+                <AppLogoAvatar app={modalApp} sizeClass="w-16 h-16" />
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-studioViolet dark:text-primeCyan">
-                    {modalApp.badge}
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    {modalApp.tag} · {modalApp.status}
                   </span>
-                  <h1 id="case-study-title" className="text-2xl sm:text-3xl font-extrabold leading-tight">
+                  <h1
+                    id="project-spec-title"
+                    className="font-display text-2xl sm:text-3xl font-bold mt-0.5"
+                  >
                     {modalApp.title}
                   </h1>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                    {modalApp.roleLine}
-                  </p>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={closeCaseStudy}
+                onClick={closeDetails}
                 autoFocus
-                aria-label="Close case study"
-                className="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:scale-105 transition-transform cursor-pointer shrink-0"
+                aria-label="Close project specifications"
+                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center cursor-pointer transition-colors"
               >
                 <IoClose className="text-xl" />
               </button>
             </div>
 
-            {modalApp.image && !modalApp.interactiveGloves && (
-              <div className="rounded-2xl overflow-hidden border border-white/60 dark:border-white/15 mb-5 bg-slate-950">
-                <img
-                  src={modalApp.image}
-                  alt={`${modalApp.title} full showcase`}
-                  className="w-full max-h-72 object-contain mx-auto"
-                />
-              </div>
-            )}
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+              {modalApp.overview}
+            </p>
 
-            <div className="space-y-4">
-              <div className="glass-card rounded-2xl p-4">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-studioViolet dark:text-primeCyan mb-1.5">
-                  Overview
-                </h2>
-                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-                  {modalApp.overview}
-                </p>
-                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200 mt-2">
-                  {modalApp.summary}
-                </p>
-              </div>
-
-              <div>
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-studioViolet dark:text-primeCyan mb-2.5">
-                  Key Features &amp; Engineering Highlights
-                </h2>
-                <div className="space-y-2.5">
-                  {modalApp.highlights.map((h, i) => (
-                    <div key={i} className="glass-card rounded-2xl p-4">
-                      <h3 className="text-sm font-extrabold mb-1">{h.title}</h3>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {h.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-studioViolet dark:text-primeCyan mb-2">
-                  Tech Stack
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {modalApp.techStack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-3 py-1 rounded-full glass-card text-xs font-semibold"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            <div className="mb-6">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                Core Highlights
+              </h2>
+              <ul className="space-y-2.5">
+                {modalApp.highlights.map((item, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-sm">
+                    <IoCheckmarkCircle className="text-emerald-500 text-lg shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
+
+            <div className="flex flex-wrap gap-2 mb-6">
+              {modalApp.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-semibold"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            {modalApp.link && (
+              <a
+                href={modalApp.link}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-studioPink hover:bg-pink-600 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+              >
+                <span>Open Repository</span>
+                <IoOpenOutline />
+              </a>
+            )}
           </div>
         )}
       </dialog>

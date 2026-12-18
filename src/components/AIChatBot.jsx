@@ -127,14 +127,14 @@ const AIChatBot = ({ openSignal = 0 }) => {
     {
       role: 'assistant',
       content:
-        'Hello! I am the **Infinexa AI Assistant**. Ask me anything about **RememberX**, **MyAiUpdate**, **SignVoice AI Smart Gloves**, **InfinexaStudio**, **YourPrompty**, or **MeritMap**!',
+        'Hello! I am the **Infinexa AI Assistant**. Ask me anything about **RememberX**, **MyAiUpdate**, **IOMess**, **InfinexaStudio**, **YourPrompty**, or **MeritMap**!',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
 
   const quickPrompts = [
     'Tell me about RememberX',
-    'How do the Smart AI Gloves work?',
+    'How does IOMess BLE Mesh + Offline LLM work?',
     'What is MyAiUpdate?',
     'Explain InfinexaStudio framework',
   ];
@@ -248,7 +248,7 @@ const AIChatBot = ({ openSignal = 0 }) => {
   };
 
   return (
-    <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-5 z-50">
+    <div className="fixed bottom-5 right-5 z-50">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -256,21 +256,21 @@ const AIChatBot = ({ openSignal = 0 }) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.88, y: 20 }}
             transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            className="w-[92vw] sm:w-[410px] h-[540px] max-h-[78vh] glass-shell rounded-3xl flex flex-col overflow-hidden mb-4"
+            className="w-[92vw] sm:w-[400px] h-[520px] max-h-[78vh] bg-white/95 dark:bg-[#12141c]/95 backdrop-blur-xl border border-black/10 dark:border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden mb-4"
           >
             {/* Header */}
-            <div className="px-5 py-4 bg-white/60 dark:bg-white/5 border-b border-white/60 dark:border-white/10 flex items-center justify-between">
+            <div className="px-5 py-4 bg-slate-50 dark:bg-white/[0.04] border-b border-black/10 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="relative w-9 h-9 rounded-full bg-[radial-gradient(circle_at_30%_28%,#a78bfa,#5b21b6_60%,#1e1b4b)] border border-white/50 flex items-center justify-center gap-1 shadow-md">
-                  <span className="w-1.5 h-2 rounded-full bg-white shadow-[0_0_6px_rgba(46,196,182,0.9)]" />
-                  <span className="w-1.5 h-2 rounded-full bg-white shadow-[0_0_6px_rgba(46,196,182,0.9)]" />
+                <div className="relative w-9 h-9 rounded-full bg-[#0b0d12] border-2 border-emerald-400 flex items-center justify-center gap-1 shadow-md">
+                  <span className="w-1.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]" />
+                  <span className="w-1.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#1c1938] dark:text-white">
+                  <h3 className="text-sm font-extrabold text-[#0b0d12] dark:text-white">
                     Infinexa AI Assistant
                   </h3>
-                  <div className="flex items-center gap-1 text-[11px] font-mono text-studioViolet dark:text-primeCyan">
-                    <span>⚡ Infinexa Core</span>
+                  <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                    <span>● Infinexa Core</span>
                     <span className="text-slate-400">•</span>
                     <span className="text-slate-600 dark:text-slate-300">Online</span>
                   </div>
@@ -369,7 +369,7 @@ const AIChatBot = ({ openSignal = 0 }) => {
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask about RememberX, Gloves, AI..."
+                placeholder="Ask about RememberX, IOMess, AI..."
                 disabled={loading}
                 className="flex-1 bg-white/80 dark:bg-white/10 border border-white/80 dark:border-white/15 focus:border-studioViolet dark:focus:border-primeCyan rounded-full px-4 py-2 text-sm text-[#1c1938] dark:text-white placeholder-slate-500 dark:placeholder-slate-400 outline-none transition-colors"
               />
@@ -387,30 +387,26 @@ const AIChatBot = ({ openSignal = 0 }) => {
         )}
       </AnimatePresence>
 
-      {/* Simple 3D Orb Trigger with Simple Eyes */}
+      {/* Simple 3D Orb Trigger with Simple Mint Eyes */}
       <motion.button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? 'Close Infinexa AI Assistant' : 'Open Infinexa AI Assistant'}
         title="Infinexa AI Assistant"
-        className="relative w-16 h-16 rounded-full bg-[radial-gradient(circle_at_32%_28%,#c4b5fd_0%,#7c3aed_42%,#312e81_82%,#1e1b4b_100%)] dark:bg-[radial-gradient(circle_at_32%_28%,#5eead4_0%,#6366f1_48%,#1e1b4b_90%)] border border-white/60 shadow-[0_16px_38px_rgba(67,56,202,0.45),inset_0_-8px_16px_rgba(15,10,40,0.45)] flex items-center justify-center cursor-pointer overflow-hidden"
+        className="relative w-16 h-16 rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,#d1d5db_40%,#1f2937_88%,#0b0d12_100%)] border-2 border-emerald-400/80 shadow-[0_16px_38px_rgba(11,13,18,0.32)] flex items-center justify-center cursor-pointer overflow-hidden"
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
       >
-        {/* Top-left 3D Sphere Specular Highlight */}
-        <span
-          aria-hidden="true"
-          className="absolute top-2 left-3 w-6 h-3.5 rounded-full bg-white/40 blur-[2px] -rotate-25 pointer-events-none"
-        />
-
-        {/* Simple Tracking Eyes */}
-        <motion.div
-          style={{ x: smoothEyeX, y: smoothEyeY }}
-          className="relative z-10 flex items-center gap-2.5 pointer-events-none"
-        >
-          <span className="w-2.5 h-4 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
-          <span className="w-2.5 h-4 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
-        </motion.div>
+        {/* Dark Inner Visor + Simple Glowing Mint Eyes */}
+        <div className="w-11 h-11 rounded-full bg-[#0b0d12] flex items-center justify-center shadow-inner">
+          <motion.div
+            style={{ x: smoothEyeX, y: smoothEyeY }}
+            className="flex items-center gap-2 pointer-events-none"
+          >
+            <span className="w-2 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#22c55e]" />
+            <span className="w-2 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#22c55e]" />
+          </motion.div>
+        </div>
       </motion.button>
     </div>
   );

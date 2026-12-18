@@ -1,43 +1,40 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import {
-  IoLayersOutline,
-  IoHardwareChipOutline,
-  IoPhonePortraitOutline,
-  IoSparklesOutline,
-  IoGlobeOutline,
-  IoCodeSlashOutline,
-} from 'react-icons/io5';
+import { IoShieldCheckmarkOutline, IoSpeedometerOutline, IoLayersOutline, IoCodeSlashOutline } from 'react-icons/io5';
 
-const CAPABILITY_PILLARS = [
+const STANDARDS = [
   {
-    icon: IoPhonePortraitOutline,
-    tag: 'Mobile & Desktop',
-    title: 'Local-First Systems',
-    detail: 'Kotlin Compose, Room RAG & LAN PC sync.',
-    gradient: 'from-indigo-500 to-cyan-500',
+    icon: IoShieldCheckmarkOutline,
+    title: 'Local-First & Privacy-Ready',
+    desc: 'Sensitive data stays on-device with Room SQLite encryption, zero-dependency LAN sync, and strict API isolation.',
   },
   {
-    icon: IoHardwareChipOutline,
-    tag: 'Embedded ML',
-    title: 'Wearable Sensor AI',
-    detail: 'ESP32, flex sensors & multi-language AI.',
-    gradient: 'from-fuchsia-500 to-violet-500',
+    icon: IoSpeedometerOutline,
+    title: 'Sub-Second Responsiveness',
+    desc: 'Indexed SQL-pushdown queries, hardware-accelerated UI, and quantized edge ML keep interactions instantaneous.',
   },
   {
-    icon: IoGlobeOutline,
-    tag: 'Agent Feeds',
-    title: 'Real-Time Intelligence',
-    detail: 'Daily 9:00 AM IST synthesized AI briefings.',
-    gradient: 'from-sky-500 to-emerald-500',
+    icon: IoLayersOutline,
+    title: 'Modular Multi-Platform Core',
+    desc: 'Unified architecture spanning Android, BLE mesh peer nodes, Windows desktops, and scalable cloud APIs.',
   },
   {
     icon: IoCodeSlashOutline,
-    tag: 'Web & AI Core',
-    title: 'Agentic & EdTech Apps',
-    detail: 'Python agents, prompt ops & cutoff prediction.',
-    gradient: 'from-amber-500 to-rose-500',
+    title: 'Maintainable Production Code',
+    desc: 'Clean MVVM/StateFlow patterns, typed schemas, and automated build pipelines built for long-term scale.',
   },
+];
+
+const TECH_ECOSYSTEM = [
+  'Kotlin & Jetpack Compose',
+  'Python & FastAPI',
+  'React & Vite',
+  'Three.js / WebGL',
+  'Room SQLite + FTS',
+  'Groq LLM & Whisper',
+  'Google ML Kit OCR',
+  'BLE Mesh & Offline LLM',
+  'Docker & Cloud Run',
 ];
 
 const About = ({ motionPaused }) => {
@@ -45,140 +42,73 @@ const About = ({ motionPaused }) => {
   const animateMotion = !prefersReducedMotion && !motionPaused;
 
   return (
-    <section
-      id="about-ai"
-      className="px-5 sm:px-10 py-14 sm:py-20 border-t border-white/45 dark:border-white/10"
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left: Professional Studio Architecture Bento Card */}
-        <motion.div
-          initial={animateMotion ? { opacity: 0, y: 20 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.45 }}
-          className="lg:col-span-6"
-        >
-          <div className="rounded-[32px] bg-gradient-to-br from-[#1c1938] via-[#241f4d] to-[#132a46] text-white p-6 sm:p-8 shadow-[0_24px_60px_rgba(28,25,56,0.24)] border border-white/20">
-            {/* Top Studio Header */}
-            <div className="flex items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
-              <div className="flex items-center gap-3.5">
-                <img
-                  src="/infinexa_studio.jpg"
-                  alt="Infinexa Studio Emblem"
-                  className="w-12 h-12 rounded-2xl object-cover border border-white/25 shadow-md"
-                />
-                <div>
-                  <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-primeCyan">
-                    Infinexa Engineering Stack
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                    Full-Spectrum Product Lab
-                  </h3>
-                </div>
-              </div>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-slate-200">
-                <IoLayersOutline className="text-primeCyan" />
-                <span>6 Products</span>
-              </span>
-            </div>
-
-            {/* 2x2 Architecture Capability Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
-              {CAPABILITY_PILLARS.map((pillar) => {
-                const Icon = pillar.icon;
-                return (
-                  <div
-                    key={pillar.title}
-                    className="rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-white/10 p-4 transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <div
-                        className={`w-9 h-9 rounded-xl bg-gradient-to-br ${pillar.gradient} flex items-center justify-center text-white shadow-md`}
-                      >
-                        <Icon className="text-lg" />
-                      </div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-300">
-                        {pillar.tag}
-                      </span>
-                    </div>
-                    <h4 className="text-base font-extrabold text-white mb-1">{pillar.title}</h4>
-                    <p className="text-sm text-slate-300 leading-relaxed">{pillar.detail}</p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Bottom Platform Strip */}
-            <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-slate-200 font-semibold">
-                <IoSparklesOutline className="text-primeCyan text-base" />
-                <span>Android · Windows · Web · ESP32 Hardware</span>
-              </div>
-              <span className="font-mono text-[11px] font-bold text-primeCyan">
-                LOCAL-FIRST + CLOUD AI
-              </span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Right: Preserved Infinexa Studio Narrative */}
-        <motion.div
-          initial={animateMotion ? { opacity: 0, y: 20 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="lg:col-span-6"
-        >
-          <span className="text-xs sm:text-sm font-extrabold tracking-[0.18em] uppercase text-studioViolet dark:text-primeCyan mb-3 block">
-            About Infinexa Studio
-          </span>
-          <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-[#1c1938] dark:text-white mb-5 leading-[1.08] tracking-[-0.02em]">
-            We Don&apos;t Just Build Software.
-            <br />
-            We Architect{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1c1938] via-studioViolet to-primeCyan dark:from-primeCyan dark:to-white">
-              Experiences.
+    <section id="about-ai" className="relative z-20 py-20 sm:py-28">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-black/10 dark:border-white/10">
+          <div>
+            <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block mb-2">
+              (04) // Engineering Standards
             </span>
-          </h2>
-
-          <p className="text-base sm:text-lg text-slate-700 dark:text-slate-300 mb-7 leading-relaxed">
-            Infinexa Studio builds digital products combining next-level UI/UX with real engineering—from AI solutions and assistive wearables to education platforms.
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[-0.025em] text-[#0b0d12] dark:text-white leading-none">
+              Built For Scale
+            </h2>
+          </div>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-md">
+            Infinexa Studio combines product design discipline with systems-level AI and hardware engineering.
           </p>
+        </div>
 
-          <ul className="space-y-4">
-            {[
-              {
-                title: 'Software Engineering',
-                text: 'Scalable architecture across Android, Desktop, Cloud & ESP32.',
-              },
-              {
-                title: 'Futuristic UI/UX',
-                text: 'Spatial motion, glassmorphism, and immersive product design.',
-              },
-              {
-                title: 'AI Integration',
-                text: 'Local-first RAG, Whisper voice AI, and custom gesture ML.',
-              },
-            ].map((item, idx) => (
-              <li
-                key={idx}
-                className="glass-card rounded-2xl p-4 sm:p-5 flex items-start gap-4 transition-colors"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+          {STANDARDS.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <motion.div
+                key={item.title}
+                initial={animateMotion ? { opacity: 0, y: 30, scale: 0.96 } : false}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: 0.42,
+                  delay: idx * 0.12,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="studio-card rounded-3xl p-6 flex flex-col gap-3"
               >
-                <div className="w-9 h-9 rounded-full bg-[#1c1938] dark:bg-primeCyan text-white dark:text-[#1c1938] flex items-center justify-center shrink-0 mt-0.5 font-bold text-base shadow-sm">
-                  ✓
+                <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl">
+                  <Icon />
                 </div>
-                <div>
-                  <h3 className="text-[#1c1938] dark:text-white font-extrabold text-lg mb-0.5">
-                    {item.title}
-                  </h3>
-                  <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-                    {item.text}
-                  </p>
-                </div>
-              </li>
+                <h3 className="font-display text-lg font-bold text-[#0b0d12] dark:text-white">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {item.desc}
+                </p>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Clean Technology Matrix */}
+        <div className="studio-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-studioPink block mb-1">
+              Core Technology Stack
+            </span>
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0b0d12] dark:text-white">
+              Proven Tools Across Software, AI &amp; Hardware
+            </h3>
+          </div>
+          <div className="flex flex-wrap gap-2 lg:justify-end max-w-2xl">
+            {TECH_ECOSYSTEM.map((tech) => (
+              <span
+                key={tech}
+                className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 border border-black/5 dark:border-white/10 text-xs font-semibold text-[#0b0d12] dark:text-slate-200"
+              >
+                {tech}
+              </span>
             ))}
-          </ul>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );
