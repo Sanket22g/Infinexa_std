@@ -125,8 +125,9 @@ const Scene3DFly = ({ motionPaused }) => {
     // HERO 3D ROBOT MASCOT
     const mascotGroup = new THREE.Group();
     const isNarrow = window.innerWidth < 640;
-    mascotGroup.scale.setScalar(isNarrow ? 0.68 : 0.86);
-    mascotGroup.position.set(isNarrow ? 0 : 0.25, -0.05, 0.25);
+    const baseScale = isNarrow ? 0.78 : 1.0;
+    mascotGroup.scale.setScalar(baseScale);
+    mascotGroup.position.set(isNarrow ? 0 : 0.2, -0.02, 0.25);
     scene.add(mascotGroup);
 
     const coreBody = new THREE.Mesh(new THREE.SphereGeometry(1.12, 40, 40), whiteGlossMat);
@@ -231,10 +232,30 @@ const Scene3DFly = ({ motionPaused }) => {
       mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
     };
 
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let happyTimer = 0;
+
+    const handleClick = (e) => {
+      if (targetScroll > 0.65) return;
+      const target = e.target;
+      if (target && (target.closest('button') || target.closest('a') || target.closest('input') || target.closest('textarea'))) {
+        return;
+      }
+      pointerNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(mascotGroup.children, true);
+      if (hits.length > 0) {
+        happyTimer = 1.6;
+      }
+    };
+
     const handleResize = () => {
       const narrow = window.innerWidth < 640;
-      mascotGroup.scale.setScalar(narrow ? 0.68 : 0.86);
-      mascotGroup.position.x = narrow ? 0 : 0.25;
+      const s = narrow ? 0.78 : 1.0;
+      mascotGroup.scale.setScalar(s);
+      mascotGroup.position.x = narrow ? 0 : 0.2;
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -243,6 +264,7 @@ const Scene3DFly = ({ motionPaused }) => {
     updateScrollTarget();
     window.addEventListener('scroll', updateScrollTarget, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('click', handleClick);
     window.addEventListener('resize', handleResize);
 
     let rafId = 0;
@@ -251,6 +273,7 @@ const Scene3DFly = ({ motionPaused }) => {
     const animate = () => {
       rafId = requestAnimationFrame(animate);
 
+      const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
       const isStatic = prefersReduced || pausedRef.current;
 
@@ -269,12 +292,40 @@ const Scene3DFly = ({ motionPaused }) => {
       );
       camera.lookAt(lookPos);
 
-      if (!isStatic) {
-        mascotGroup.position.y = -0.05 + Math.sin(elapsed * 1.9) * 0.12;
-        mascotGroup.rotation.y = currentMouseX * 0.3 + Math.sin(elapsed * 0.8) * 0.06;
-        mascotGroup.rotation.x = currentMouseY * 0.14;
-        rightArm.rotation.z = 0.42 + Math.sin(elapsed * 2.3) * 0.11;
-        leftArm.rotation.z = -0.1 + Math.cos(elapsed * 2.0) * 0.08;
+      if (happyTimer > 0) {
+        happyTimer = Math.max(0, happyTimer - dt);
+        const progress = 1 - happyTimer / 1.6;
+        const hop = Math.abs(Math.sin(progress * Math.PI * 3)) * 0.42;
+        const pulse = 1 + Math.sin(progress * Math.PI) * 0.1;
+        const s = (window.innerWidth < 640 ? 0.78 : 1.0) * pulse;
+
+        mascotGroup.scale.setScalar(s);
+        mascotGroup.position.y = -0.02 + hop;
+        mascotGroup.rotation.y = currentMouseX * 0.25 + Math.sin(progress * Math.PI * 4) * 0.28;
+        mascotGroup.rotation.x = currentMouseY * 0.1;
+
+        // Happy raised waving arms + bright wide smile & cute squint eyes
+        rightArm.rotation.z = 0.95 + Math.sin(elapsed * 18) * 0.28;
+        leftArm.rotation.z = -0.85 - Math.sin(elapsed * 18) * 0.28;
+        leftEye.scale.set(1.2, 0.58, 1);
+        rightEye.scale.set(1.2, 0.58, 1);
+        smileMesh.scale.set(1.38, 1.32, 1);
+        mintGlowMat.emissiveIntensity = 2.6;
+      } else {
+        const s = window.innerWidth < 640 ? 0.78 : 1.0;
+        mascotGroup.scale.setScalar(s);
+        leftEye.scale.set(1, 1, 1);
+        rightEye.scale.set(1, 1, 1);
+        smileMesh.scale.set(1, 1, 1);
+        mintGlowMat.emissiveIntensity = 1.6;
+
+        if (!isStatic) {
+          mascotGroup.position.y = -0.02 + Math.sin(elapsed * 1.9) * 0.12;
+          mascotGroup.rotation.y = currentMouseX * 0.3 + Math.sin(elapsed * 0.8) * 0.06;
+          mascotGroup.rotation.x = currentMouseY * 0.14;
+          rightArm.rotation.z = 0.42 + Math.sin(elapsed * 2.3) * 0.11;
+          leftArm.rotation.z = -0.1 + Math.cos(elapsed * 2.0) * 0.08;
+        }
       }
 
       renderer.render(scene, camera);
@@ -286,6 +337,7 @@ const Scene3DFly = ({ motionPaused }) => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', updateScrollTarget);
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('click', handleClick);
       window.removeEventListener('resize', handleResize);
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

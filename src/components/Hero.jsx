@@ -14,7 +14,10 @@ const Hero = ({ onNavigate }) => {
             (01)
           </span>
           <h1 className="font-display text-5xl sm:text-7xl lg:text-[82px] font-bold uppercase tracking-[-0.03em] leading-[0.94] text-[#0b0d12] dark:text-white">
-            NEXT-GEN APPS
+            <span className="inline-block bg-[#22c55e] text-[#0b0d12] px-2 -mx-1">
+              NEXT-GEN
+            </span>{' '}
+            APPS
             <br />
             BUILT FOR SCALE
           </h1>
